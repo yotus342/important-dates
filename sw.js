@@ -1,5 +1,5 @@
 const prefix = `important-dates:${self.registration.scope}:`;
-const version = `${prefix}1`;
+const version = `${prefix}2`;
 const page = new URL('./index.html', self.registration.scope).href;
 const assets = [
   './index.html', './style.css', './app.js', './calendar.js',
