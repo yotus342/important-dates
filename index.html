@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2fb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Важные даты</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="./icon-192.png" alt="" width="44" height="44">
+      <details>
+        <summary>Установка на iPhone</summary>
+        <p>Откройте ссылку в Safari. Нажмите «Поделиться» → «На экран Домой». Если появится переключатель «Открывать как веб-приложение», включите его и нажмите «Добавить».</p>
+        <p>Первый раз откройте приложение с экрана «Домой» при подключении к интернету.</p>
+        <p id="offline-state" role="status"></p>
+      </details>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Важные<br>даты</h1>
+      <p>Дни рождения и другие поводы поздравить близких.</p>
+      <button id="add" class="primary" type="button" disabled><span aria-hidden="true">＋</span> Добавить событие</button>
+    </section>
+
+    <section aria-labelledby="events-title">
+      <h2 id="events-title">События</h2>
+      <p id="status" role="status">Загрузка событий…</p>
+      <ul id="events"></ul>
+    </section>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="event-form">
+      <h2 id="editor-title">Новое событие</h2>
+      <label>Название <input required name="title" maxlength="100" placeholder="День рождения"></label>
+      <label>Кого поздравить <input required name="person" maxlength="100" placeholder="Имя"></label>
+      <label>Дата <input required name="date" type="date" min="1900-01-01" max="9998-12-31"></label>
+      <label class="check"><input name="yearly" type="checkbox" checked> Повторять каждый год</label>
+      <label>Фото <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/heic,image/heif"></label>
+      <label class="check" id="remove-photo" hidden><input name="removePhoto" type="checkbox"> Убрать сохранённое фото</label>
+      <fieldset>
+        <legend>Напоминания в Календаре</legend>
+        <p>В день события в 10:00 по местному времени. Можно добавить ещё два напоминания.</p>
+        <label class="check"><input name="day1" type="checkbox"> За 1 день</label>
+        <label class="check"><input name="day2" type="checkbox"> За 2 дня</label>
+      </fieldset>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button id="cancel" type="button">Отмена</button>
+        <button class="primary" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="calendar" aria-labelledby="calendar-title">
+    <h2 id="calendar-title">Напоминания</h2>
+    <p id="calendar-details"></p>
+    <p>Чтобы получать уведомления, добавьте событие в системный Календарь и проверьте его оповещения. В приложении даты и фото хранятся на устройстве.</p>
+    <p>Если на iPhone файл открывается только для просмотра, создайте событие в Календаре вручную по данным выше.</p>
+    <div class="actions">
+      <button id="close-calendar" type="button">Закрыть</button>
+      <a id="download" class="primary" download="event.ics">Скачать .ics</a>
+    </div>
+  </dialog>
+
+  <template id="event-row">
+    <li class="event">
+      <time><strong></strong><span></span></time>
+      <div class="event-main">
+        <h3></h3>
+        <p class="person"></p>
+        <p class="frequency"></p>
+        <img class="photo" alt="Фото события" hidden>
+        <div class="event-actions">
+          <button type="button" data-action="calendar">В Календарь</button>
+          <button type="button" data-action="edit">Изменить</button>
+          <button type="button" data-action="delete">Удалить</button>
+        </div>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

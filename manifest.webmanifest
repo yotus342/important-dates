@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Важные даты",
+  "short_name": "Важные даты",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2fb",
+  "theme_color": "#f5f2fb",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
