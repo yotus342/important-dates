@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f2fb">
+  <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Важные даты</title>
   <link rel="manifest" href="./manifest.webmanifest">
@@ -12,7 +13,7 @@
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
-<body>
+<body hidden>
   <main>
     <header>
       <img src="./icon-192.png" alt="" width="44" height="44">
@@ -38,7 +39,7 @@
   </main>
 
   <dialog id="editor" aria-labelledby="editor-title">
-    <form id="event-form">
+    <form id="event-form" autocomplete="off" spellcheck="false">
       <h2 id="editor-title">Новое событие</h2>
       <label>Название <input required name="title" maxlength="100" placeholder="День рождения"></label>
       <label>Кого поздравить <input required name="person" maxlength="100" placeholder="Имя"></label>

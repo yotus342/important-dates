@@ -1,5 +1,11 @@
 import { calendarFile, dateKey, nextDate } from './calendar.js';
 
+// Keep the initial page inert even before the service worker controls it.
+if (window.self !== window.top) {
+  throw new Error('Откройте приложение в отдельной вкладке.');
+}
+document.body.hidden = false;
+
 const byId = (id) => document.getElementById(id);
 const add = byId('add');
 const list = byId('events');
@@ -10,6 +16,7 @@ const calendar = byId('calendar');
 const fields = form.elements;
 const formError = byId('form-error');
 const download = byId('download');
+const photoTypes = new Set(fields.photo.accept.split(','));
 const base = new URL('./', import.meta.url);
 const database = new Promise((resolve, reject) => {
   const request = indexedDB.open(`important-dates:${base.pathname}`, 1);
@@ -82,7 +89,7 @@ function render() {
     row.querySelector('.frequency').textContent = event.yearly
       ? 'Ежегодно'
       : dateFormat.format(new Date(`${date}T12:00`));
-    if (event.photo) {
+    if (event.photo instanceof Blob && photoTypes.has(event.photo.type)) {
       const photo = row.querySelector('.photo');
       const url = URL.createObjectURL(event.photo);
       photoUrls.add(url);
@@ -119,6 +126,13 @@ form.addEventListener('submit', async (event) => {
     formError.hidden = false;
     return;
   }
+  if (file && !photoTypes.has(file.type)) {
+    formError.textContent = 'Выберите фотографию в поддерживаемом формате, например JPEG или PNG.';
+    formError.hidden = false;
+    return;
+  }
+  // Store only the image bytes and media type, without the original file name.
+  const photo = file ? file.slice(0, file.size, file.type) : editing?.photo;
   const item = {
     id: editing?.id ?? globalThis.crypto.randomUUID(),
     title,
@@ -127,10 +141,14 @@ form.addEventListener('submit', async (event) => {
     yearly: fields.yearly.checked,
     day1: fields.day1.checked,
     day2: fields.day2.checked,
-    photo: file ?? (fields.removePhoto.checked ? null : editing?.photo ?? null),
+    photo: fields.removePhoto.checked && !file ? null : photo ?? null,
   };
   event.submitter.disabled = true;
   try {
+    // A denied persistence request still allows ordinary local storage.
+    if (!editing && events.length === 0) {
+      navigator.storage?.persist?.().catch(() => {});
+    }
     await useStore('readwrite', (store) => store.put(item));
     editor.close();
     await load();

@@ -1,5 +1,5 @@
 const prefix = `important-dates:${self.registration.scope}:`;
-const version = `${prefix}2`;
+const version = `${prefix}3`;
 const page = new URL('./index.html', self.registration.scope).href;
 const assets = [
   './index.html', './style.css', './app.js', './calendar.js',
@@ -8,7 +8,9 @@ const assets = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(version).then((cache) =>
-    cache.addAll(assets.map((url) => new Request(url, { cache: 'reload' })))));
+    cache.addAll(assets.map((url) => new Request(url, {
+      cache: 'reload', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+    })))));
 });
 
 self.addEventListener('activate', (event) => {
@@ -29,6 +31,12 @@ self.addEventListener('fetch', (event) => {
     url.origin === root.origin;
   const key = isPage ? page : url.href;
   if (!assets.includes(key)) return;
+  if (event.request.destination === 'iframe' || event.request.destination === 'frame') {
+    event.respondWith(Response.error());
+    return;
+  }
   event.respondWith(caches.open(version).then(async (cache) =>
-    (await cache.match(key)) ?? fetch(event.request)));
+    (await cache.match(key)) ?? fetch(key, {
+      credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+    })));
 });
